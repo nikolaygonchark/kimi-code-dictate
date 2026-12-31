@@ -1,0 +1,23 @@
+[package]
+name = "kimi-dictate-engine"
+version = "1.0.0"
+edition = "2021"
+license = "GPL-3.0-or-later"
+description = "Local ASR engine with embedded tinyasr models, microphone capture and spectrum levels for the Kimi Dictate plugin."
+
+[workspace]
+
+[[bin]]
+name = "tinyasr-dictate-engine"
+path = "src/main.rs"
+
+[dependencies]
+tinyasr = { path = "vendor/tinyasr" }
+cpal = "0.15"
+flate2 = "1"
+serde_json = "1"
+
+[profile.release]
+opt-level = 3
+lto = "thin"
+codegen-units = 1

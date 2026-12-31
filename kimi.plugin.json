@@ -1,0 +1,28 @@
+{
+  "id": "kimi-code-dictate",
+  "name": "Kimi Dictate",
+  "version": "1.0.0",
+  "apiVersion": 1,
+  "description": "Локальная диктовка RU/EN с кнопкой, эквалайзером и переключателем языка прямо в композере Kimi Code.",
+  "license": "GPL-3.0-or-later",
+  "icon": "./icon.svg",
+  "main": "./dist/index.js",
+  "backend": "./backend/index.mjs",
+  "activationEvents": ["onStartup"],
+  "settings": [
+    {
+      "key": "cdpPort",
+      "title": "CDP Port",
+      "description": "Chrome DevTools Protocol port Kimi Code is launched with (--remote-debugging-port)",
+      "type": "number",
+      "default": 9333
+    }
+  ],
+  "permissions": {
+    "scopes": [
+      "session:write",
+      "session:read",
+      "commands:register"
+    ]
+  }
+}

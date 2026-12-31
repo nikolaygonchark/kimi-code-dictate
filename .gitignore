@@ -1,0 +1,6 @@
+/engine/target/
+/bin/*.exe
+/out/
+/.kd-data/
+*.log
+Thumbs.db

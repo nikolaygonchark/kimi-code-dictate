@@ -1,0 +1,14 @@
+[package]
+name = "tinyasr"
+version = "0.1.0"
+edition = "2024"
+license = "GPL-3.0-or-later"
+description = "Vendored tinyasr Rust library (GPL-3.0-or-later)."
+
+[lib]
+path = "src/lib.rs"
+
+[features]
+default = ["std"]
+std = []
+c-api = []

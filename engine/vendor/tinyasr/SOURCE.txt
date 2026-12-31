@@ -1,0 +1,11 @@
+Vendored Rust source code of tinyasr (src/ directory).
+
+Upstream project: https://github.com/dkaraush/tinyasr
+Model weights upstream: https://huggingface.co/TelegramMessenger/TinyASR
+Crate version: 0.1.0
+Local source snapshot date: 2026-12-28 (vendor snapshot of the working tree used to build the plugin).
+Upstream main HEAD observed on 2026-12-31: c2e03f26442ab2e4b9e14c3919a85eede2f86d84
+
+License: GNU General Public License v3.0 or later (GPL-3.0-or-later), see LICENSE in this directory.
+Model files bundled in ../../models are part of tinyasr and are under the same GPL-3.0-or-later license
+(see upstream README for training corpus attribution: YODAS v3, CC BY 3.0, and Silero VAD, MIT).
