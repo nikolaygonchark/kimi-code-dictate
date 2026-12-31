@@ -257,6 +257,16 @@ function stopDictation() {
   bump();
 }
 
+function stopAndClearState() {
+  writeEngine({ cmd: 'stop' });
+  writeEngine({ cmd: 'clear' });
+  state.recording = false;
+  state.text = '';
+  state.partial = '';
+  state.levels = Array(N_BARS).fill(0);
+  bump();
+}
+
 const cdp = {
   ws: null,
   open: false,
@@ -430,6 +440,8 @@ async function handleActions(actions) {
       if (a.type === 'toggle') {
         if (state.recording) stopDictation();
         else startDictation(state.lang);
+      } else if (a.type === 'externalClear') {
+        stopAndClearState();
       } else if (a.type === 'cycleLang') {
         const idx = LANGS.indexOf(state.lang);
         applyLang(LANGS[(idx + 1) % LANGS.length]);
@@ -538,6 +550,11 @@ export async function stop() {
 export async function toggleRecording(args) {
   if (state.recording) stopDictation();
   else startDictation(typeof args?.lang === 'string' && LANG_SET.has(args.lang) ? args.lang : state.lang);
+  return snapshot();
+}
+
+export async function stopAndClear() {
+  stopAndClearState();
   return snapshot();
 }
 

@@ -12,6 +12,7 @@ export async function activate(ctx) {
   let timer = null;
   let prevFallbackRec = false;
   let lastFallbackText = '';
+  let knownRecording = false;
 
   ctx.subscriptions.push(() => {
     stopped = true;
@@ -27,6 +28,17 @@ export async function activate(ctx) {
       },
     })
   );
+
+  try {
+    const sub = ctx.session.onEvent((ev) => {
+      if (!ev || ev.type !== 'turn.start' || !knownRecording) return;
+      knownRecording = false;
+      lastFallbackText = '';
+      prevFallbackRec = false;
+      void ctx.backend.call('stopAndClear', {}, { timeoutMs: 10000 }).catch(() => {});
+    });
+    ctx.subscriptions.push(sub);
+  } catch {}
 
   let lastPort = 0;
   ctx.subscriptions.push(
@@ -48,6 +60,7 @@ export async function activate(ctx) {
 
       const widgetMounted = s.widgetMounted === true;
       const rec = s.recording === true;
+      knownRecording = rec;
       const text = typeof s.text === 'string' ? s.text : '';
 
       if (!widgetMounted) {
