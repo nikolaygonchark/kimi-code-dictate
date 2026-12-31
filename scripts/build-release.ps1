@@ -45,7 +45,9 @@ if (-not (Test-Path $builtExe)) {
 }
 
 New-Item -ItemType Directory -Force -Path $localBin | Out-Null
-Copy-Item -Force $builtExe $localExe
+if (([System.IO.Path]::GetFullPath($builtExe)) -ne ([System.IO.Path]::GetFullPath($localExe))) {
+    Copy-Item -Force $builtExe $localExe
+}
 
 $outDir = Join-Path $Root 'out'
 $stage = Join-Path $outDir 'stage'
