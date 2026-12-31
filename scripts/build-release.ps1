@@ -37,11 +37,15 @@ if (-not $SkipBuild) {
 }
 
 $builtExe = Join-Path $Root 'engine\target\release\tinyasr-dictate-engine.exe'
-if (-not (Test-Path $builtExe)) { throw "Built engine not found at $builtExe" }
-
 $localBin = Join-Path $Root 'bin'
+$localExe = Join-Path $localBin 'tinyasr-dictate-engine.exe'
+if (-not (Test-Path $builtExe)) {
+    if ($SkipBuild -and (Test-Path $localExe)) { $builtExe = $localExe }
+    else { throw "Built engine not found at $builtExe" }
+}
+
 New-Item -ItemType Directory -Force -Path $localBin | Out-Null
-Copy-Item -Force $builtExe (Join-Path $localBin 'tinyasr-dictate-engine.exe')
+Copy-Item -Force $builtExe $localExe
 
 $outDir = Join-Path $Root 'out'
 $stage = Join-Path $outDir 'stage'

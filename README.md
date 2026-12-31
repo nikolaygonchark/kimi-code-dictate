@@ -34,13 +34,13 @@
 В Kimi Code открой **Settings → Plugins → Install custom plugin** и вставь ссылку на релизный zip последнего релиза:
 
 ```text
-https://github.com/lootboss/kimi-code-dictate/releases/latest/download/kimi-code-dictate.zip
+https://github.com/nikolaygonchark/kimi-code-dictate/releases/latest/download/kimi-code-dictate.zip
 ```
 
 Либо выполни слэш-команду в композере:
 
 ```text
-/plugins install https://github.com/lootboss/kimi-code-dictate/releases/latest/download/kimi-code-dictate.zip
+/plugins install https://github.com/nikolaygonchark/kimi-code-dictate/releases/latest/download/kimi-code-dictate.zip
 ```
 
 При запросе разрешений подтверди:
@@ -172,7 +172,7 @@ Unofficial, 100% local speech-to-text plugin (**75+ languages**) for **Kimi Code
 - **Composer button placement**: the current experimental plugin API exposes no toolbar slot inside the native composer, so the small widget is mounted into composer DOM over Kimi's local Chrome DevTools Protocol port (`--remote-debugging-port=9333`, loopback only). Without that flag, dictation still works via `/dictate` and official `ctx.session.fillDraft`.
 
 **Install (prebuilt zip)**: in **Settings → Plugins → Install custom plugin**, paste
-`https://github.com/lootboss/kimi-code-dictate/releases/latest/download/kimi-code-dictate.zip`,
+`https://github.com/nikolaygonchark/kimi-code-dictate/releases/latest/download/kimi-code-dictate.zip`,
 approve plugin permissions and local process execution, then run `scripts/setup.ps1` from this repo once and restart Kimi Code from an updated shortcut.
 
 **Build from source (offline)**: install Rust MSVC + Visual Studio C++ build tools, then run `powershell -ExecutionPolicy Bypass -File .\scripts\build-release.ps1`. Output: `out/kimi-code-dictate.zip`.
