@@ -56,6 +56,7 @@ New-Item -ItemType Directory -Force -Path (Join-Path $stage 'dist'), (Join-Path 
 Copy-Item (Join-Path $Root 'dist\index.js') (Join-Path $stage 'dist\index.js')
 Copy-Item (Join-Path $Root 'backend\index.mjs') (Join-Path $stage 'backend\index.mjs')
 Copy-Item (Join-Path $Root 'backend\widget.js') (Join-Path $stage 'backend\widget.js')
+Copy-Item (Join-Path $Root 'backend\models-catalog.json') (Join-Path $stage 'backend\models-catalog.json')
 Copy-Item $builtExe (Join-Path $stage 'bin\tinyasr-dictate-engine.exe')
 Copy-Item (Join-Path $Root 'scripts\setup.ps1') (Join-Path $stage 'scripts\setup.ps1')
 

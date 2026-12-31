@@ -3,12 +3,32 @@ import { StringDecoder } from 'node:string_decoder';
 import fs from 'node:fs';
 import path from 'node:path';
 
-const LANGS = ['ru_en', 'ru', 'en'];
-const LANG_SET = new Set(LANGS);
 const N_BARS = 20;
 
 let cdpPort = Number(process.env.KD_CDP_PORT || 9333);
 const cdpHttp = () => `http://127.0.0.1:${cdpPort}`;
+
+function pluginRoot() {
+  return process.env.KIMI_PLUGIN_ROOT || process.cwd();
+}
+
+function dataDir() {
+  return process.env.KIMI_PLUGIN_DATA_DIR || path.join(process.cwd(), '.kd-data');
+}
+
+function modelsDir() {
+  return path.join(dataDir(), 'models');
+}
+
+function langFilePath() {
+  return path.join(dataDir(), 'lang.json');
+}
+
+const catalog = JSON.parse(
+  fs.readFileSync(path.join(pluginRoot(), 'backend', 'models-catalog.json'), 'utf8')
+);
+const itemsByCode = new Map(catalog.items.map((it) => [it.code, it]));
+const packsById = new Map(catalog.packs.map((p) => [p.id, p]));
 
 const state = {
   seq: 1,
@@ -19,6 +39,7 @@ const state = {
   levels: Array(N_BARS).fill(0),
   lang: 'ru_en',
   error: null,
+  packLoading: false,
 };
 
 let widgetMounted = false;
@@ -27,38 +48,80 @@ let decoder = new StringDecoder('utf8');
 let lineBuf = '';
 let stderrTail = [];
 let intentionalStop = false;
+let myCodes = ['ru_en', 'ru', 'en'];
+let installedPacksCache = [];
+let lastInstalledCheckAt = 0;
+let pendingSelectCode = null;
+const downloads = new Map();
+const downloadPromises = new Map();
 
-function dataDir() {
-  return process.env.KIMI_PLUGIN_DATA_DIR || path.join(process.cwd(), '.kd-data');
+function isPackInstalled(packId) {
+  const p = packsById.get(packId);
+  if (!p) return false;
+  if (p.builtin) return true;
+  try {
+    const st = fs.statSync(path.join(modelsDir(), p.file));
+    return st.size > 5 * 1024 * 1024;
+  } catch {
+    return false;
+  }
 }
 
-function langFilePath() {
-  return path.join(dataDir(), 'lang.json');
+function refreshInstalledPacks(force = false) {
+  const now = Date.now();
+  if (!force && now - lastInstalledCheckAt < 2000) return;
+  lastInstalledCheckAt = now;
+  installedPacksCache = catalog.packs.filter((p) => isPackInstalled(p.id)).map((p) => p.id);
 }
+
+refreshInstalledPacks(true);
 
 function loadSavedLang() {
   try {
     const j = JSON.parse(fs.readFileSync(langFilePath(), 'utf8'));
-    if (j && LANG_SET.has(j.lang)) state.lang = j.lang;
+    if (j && typeof j.lang === 'string' && itemsByCode.has(j.lang)) state.lang = j.lang;
+    if (j && Array.isArray(j.myCodes)) {
+      const valid = j.myCodes.filter((c) => itemsByCode.has(c));
+      myCodes = Array.from(new Set(['ru_en', 'ru', 'en', ...valid]));
+    } else if (!myCodes.includes(state.lang)) {
+      myCodes.push(state.lang);
+    }
   } catch {}
 }
 
-function saveLang() {
+function saveLangState() {
   try {
     const dir = dataDir();
     fs.mkdirSync(dir, { recursive: true });
-    fs.writeFileSync(langFilePath(), JSON.stringify({ lang: state.lang }), 'utf8');
+    fs.writeFileSync(langFilePath(), JSON.stringify({ lang: state.lang, myCodes }), 'utf8');
   } catch {}
 }
 
 loadSavedLang();
 
-function pluginRoot() {
-  return process.env.KIMI_PLUGIN_ROOT || process.cwd();
+function packPathForMode(mode) {
+  const it = itemsByCode.get(mode);
+  if (!it || it.builtin) return null;
+  const p = packsById.get(it.pack);
+  if (!p || p.builtin) return null;
+  return path.join(modelsDir(), p.file);
 }
 
 function engineExePath() {
   return path.join(pluginRoot(), 'bin', 'tinyasr-dictate-engine.exe');
+}
+
+function downloadsPayload() {
+  const out = {};
+  for (const [k, v] of downloads.entries()) {
+    if (v.status === 'done') continue;
+    out[k] = {
+      status: v.status,
+      pct: v.total > 0 ? Math.min(100, Math.round((v.received / v.total) * 100)) : null,
+      error: v.error || null,
+    };
+  }
+  return out;
 }
 
 function snapshot() {
@@ -71,6 +134,10 @@ function snapshot() {
     levels: state.levels.slice(),
     lang: state.lang,
     error: state.error,
+    packLoading: state.packLoading,
+    myCodes: myCodes.slice(),
+    installedPacks: installedPacksCache.slice(),
+    downloads: downloadsPayload(),
     widgetMounted,
     cdpPort,
   };
@@ -95,18 +162,29 @@ function handleEngineMessage(m) {
   switch (m.type) {
     case 'ready':
       state.ready = true;
+      state.packLoading = false;
       state.error = null;
       bump();
       break;
+    case 'pack_loading':
+      state.packLoading = true;
+      state.error = null;
+      bump();
+      break;
+    case 'pack_ready':
+      state.packLoading = false;
+      if (typeof m.lang === 'string' && itemsByCode.has(m.lang)) state.lang = m.lang;
+      bump();
+      break;
     case 'lang':
-      if (typeof m.lang === 'string' && LANG_SET.has(m.lang)) {
+      if (typeof m.lang === 'string' && itemsByCode.has(m.lang)) {
         state.lang = m.lang;
         bump();
       }
       break;
     case 'recording':
       state.recording = m.active === true;
-      if (typeof m.lang === 'string' && LANG_SET.has(m.lang)) state.lang = m.lang;
+      if (typeof m.lang === 'string' && itemsByCode.has(m.lang)) state.lang = m.lang;
       bump();
       break;
     case 'text':
@@ -121,6 +199,7 @@ function handleEngineMessage(m) {
       }
       break;
     case 'error':
+      state.packLoading = false;
       state.error = typeof m.message === 'string' ? m.message : 'Ошибка движка распознавания';
       state.recording = false;
       bump();
@@ -212,6 +291,7 @@ function ensureEngine() {
     child = null;
     state.ready = false;
     state.recording = false;
+    state.packLoading = false;
     state.error = `Не удалось запустить движок: ${err.message}`;
     bump();
   });
@@ -221,6 +301,7 @@ function ensureEngine() {
     child = null;
     state.ready = false;
     state.recording = false;
+    state.packLoading = false;
     state.levels = Array(N_BARS).fill(0);
     if (!intentionalStop) {
       const tail = stderrTail.length ? `: ${stderrTail[stderrTail.length - 1]}` : '';
@@ -230,25 +311,128 @@ function ensureEngine() {
   });
 }
 
-function applyLang(lang) {
-  const l = LANG_SET.has(lang) ? lang : 'ru_en';
-  state.lang = l;
-  saveLang();
-  if (child && child.exitCode === null) writeEngine({ cmd: 'lang', mode: l });
+function applyModeNow(mode) {
+  const it = itemsByCode.get(mode);
+  if (!it) return false;
+  ensureEngine();
+  state.lang = mode;
+  if (!myCodes.includes(mode)) myCodes.push(mode);
+  saveLangState();
+  const packPath = packPathForMode(mode);
+  writeEngine({ cmd: 'lang', mode, packPath });
   bump();
+  return true;
+}
+
+async function downloadPack(packId) {
+  const p = packsById.get(packId);
+  if (!p) throw new Error('Неизвестный пакет модели: ' + packId);
+  if (p.builtin) return;
+  refreshInstalledPacks(true);
+  if (isPackInstalled(packId)) {
+    downloads.delete(packId);
+    return;
+  }
+  if (downloadPromises.has(packId)) return downloadPromises.get(packId);
+
+  const task = (async () => {
+    const dir = modelsDir();
+    fs.mkdirSync(dir, { recursive: true });
+    const dest = path.join(dir, p.file);
+    const part = dest + '.part';
+    const url = catalog.source + p.file;
+    const info = { status: 'downloading', received: 0, total: Math.round((p.sizeMb || 33) * 1024 * 1024), error: null };
+    downloads.set(packId, info);
+    bump();
+
+    try {
+      const res = await fetch(url, { redirect: 'follow', signal: AbortSignal.timeout(600000) });
+      if (!res.ok || !res.body) throw new Error(`HTTP ${res.status}`);
+      const cl = Number(res.headers.get('content-length'));
+      if (Number.isFinite(cl) && cl > 0) info.total = cl;
+
+      const ws = fs.createWriteStream(part, { flags: 'w' });
+      try {
+        for await (const chunk of res.body) {
+          const buf = Buffer.isBuffer(chunk) ? chunk : Buffer.from(chunk);
+          info.received += buf.length;
+          bump();
+          if (!ws.write(buf)) {
+            await new Promise((r) => ws.once('drain', r));
+          }
+        }
+      } catch (e) {
+        ws.destroy();
+        throw e;
+      }
+      await new Promise((resolve, reject) => {
+        ws.end((err) => (err ? reject(err) : resolve()));
+      });
+
+      const fd = fs.openSync(part, 'r');
+      const head = Buffer.alloc(2);
+      fs.readSync(fd, head, 0, 2, 0);
+      fs.closeSync(fd);
+      if (head[0] !== 0x1f || head[1] !== 0x8b) {
+        throw new Error('Сервер вернул файл не в формате gzip');
+      }
+
+      if (fs.existsSync(dest)) fs.rmSync(dest, { force: true });
+      fs.renameSync(part, dest);
+      downloads.delete(packId);
+      refreshInstalledPacks(true);
+      bump();
+    } catch (e) {
+      try { fs.rmSync(part, { force: true }); } catch {}
+      const msg = String(e && e.message || e);
+      downloads.set(packId, { status: 'error', received: 0, total: 0, error: msg });
+      bump();
+      throw e;
+    }
+  })().finally(() => {
+    downloadPromises.delete(packId);
+  });
+
+  downloadPromises.set(packId, task);
+  task.catch(() => {});
+  return task;
+}
+
+function selectLanguageInternal(mode) {
+  const it = itemsByCode.get(mode);
+  if (!it) return { ok: false, error: 'Неизвестный язык: ' + mode };
+  if (!myCodes.includes(mode)) {
+    myCodes.push(mode);
+    saveLangState();
+  }
+  if (!it.builtin && !isPackInstalled(it.pack)) {
+    pendingSelectCode = mode;
+    void downloadPack(it.pack).then(() => {
+      if (pendingSelectCode === mode && isPackInstalled(it.pack)) {
+        pendingSelectCode = null;
+        applyModeNow(mode);
+      }
+    }).catch(() => {
+      if (pendingSelectCode === mode) pendingSelectCode = null;
+    });
+    bump();
+    return { ok: true, startedDownload: true, pack: it.pack };
+  }
+  pendingSelectCode = null;
+  applyModeNow(mode);
+  return { ok: true, startedDownload: false };
 }
 
 function startDictation(lang) {
   ensureEngine();
-  const l = LANG_SET.has(lang) ? lang : state.lang;
-  state.lang = l;
-  saveLang();
+  const mode = (typeof lang === 'string' && itemsByCode.has(lang)) ? lang : state.lang;
   state.text = '';
   state.partial = '';
   state.error = null;
   state.levels = Array(N_BARS).fill(0);
-  writeEngine({ cmd: 'lang', mode: l });
-  writeEngine({ cmd: 'start', lang: l });
+  state.lang = mode;
+  saveLangState();
+  writeEngine({ cmd: 'start', lang: mode, packPath: packPathForMode(mode) });
   bump();
 }
 
@@ -421,7 +605,16 @@ function getWidgetSource() {
   return widgetSrcCache.code;
 }
 
+let catalogJsonCache = '';
+function getCatalogJson() {
+  if (!catalogJsonCache) {
+    catalogJsonCache = JSON.stringify(catalog.items);
+  }
+  return catalogJsonCache;
+}
+
 function buildPayload() {
+  refreshInstalledPacks(false);
   return {
     recording: state.recording,
     text: state.text,
@@ -429,6 +622,10 @@ function buildPayload() {
     lang: state.lang,
     error: state.error,
     ready: state.ready,
+    packLoading: state.packLoading,
+    myCodes,
+    installedPacks: installedPacksCache,
+    downloads: downloadsPayload(),
   };
 }
 
@@ -442,9 +639,10 @@ async function handleActions(actions) {
         else startDictation(state.lang);
       } else if (a.type === 'externalClear') {
         stopAndClearState();
+      } else if (a.type === 'selectLang' && typeof a.code === 'string') {
+        selectLanguageInternal(a.code);
       } else if (a.type === 'cycleLang') {
-        const idx = LANGS.indexOf(state.lang);
-        applyLang(LANGS[(idx + 1) % LANGS.length]);
+        applyModeNow(state.lang === 'ru_en' ? 'ru' : state.lang === 'ru' ? 'en' : 'ru_en');
       }
     } catch (e) {
       state.error = String(e && e.message || e);
@@ -467,7 +665,9 @@ async function tickLoop() {
           scheduleNext(2000);
           return;
         }
-        const bootRes = await evalPage(`(function(){ try { return ${code}; } catch (e) { return { ok:false, error: String(e && e.message || e) }; } })()`, 5000);
+        const catJson = getCatalogJson();
+        const bootExpr = `(function(){ try { window.__kdCatalog = ${catJson}; return ${code}; } catch (e) { return { ok:false, error: String(e && e.message || e) }; } })()`;
+        const bootRes = await evalPage(bootExpr, 5000);
         if (bootRes && bootRes.ok) {
           cdp.bootstrapped = true;
           cdp.lastErr = null;
@@ -533,12 +733,16 @@ export async function configure(args) {
 }
 
 export async function setLang(args) {
-  applyLang(typeof args?.lang === 'string' && LANG_SET.has(args.lang) ? args.lang : 'ru_en');
-  return { ok: true, lang: state.lang };
+  const r = selectLanguageInternal(typeof args?.lang === 'string' ? args.lang : 'ru_en');
+  return r;
+}
+
+export async function selectLanguage(args) {
+  return selectLanguageInternal(typeof args?.lang === 'string' ? args.lang : 'ru_en');
 }
 
 export async function start(args) {
-  startDictation(typeof args?.lang === 'string' && LANG_SET.has(args.lang) ? args.lang : state.lang);
+  startDictation(typeof args?.lang === 'string' && itemsByCode.has(args.lang) ? args.lang : state.lang);
   return snapshot();
 }
 
@@ -549,7 +753,7 @@ export async function stop() {
 
 export async function toggleRecording(args) {
   if (state.recording) stopDictation();
-  else startDictation(typeof args?.lang === 'string' && LANG_SET.has(args.lang) ? args.lang : state.lang);
+  else startDictation(typeof args?.lang === 'string' && itemsByCode.has(args.lang) ? args.lang : state.lang);
   return snapshot();
 }
 

@@ -1,8 +1,10 @@
 mod audio;
 
-use std::io::{self, BufRead, Read, Write};
+use std::fs::File;
+use std::io::{self, BufRead, BufReader, Read, Write};
 use std::ops::Range;
-use std::sync::mpsc::{self, Sender};
+use std::path::Path;
+use std::sync::mpsc::{self, Receiver, Sender};
 use std::sync::{Arc, Mutex};
 use std::time::{Duration, Instant};
 
@@ -18,13 +20,18 @@ const LID_GZ: &[u8] = include_bytes!("../models/tinylid.bin.gz");
 const PARA_GZ: &[u8] = include_bytes!("../models/tinypar.tpar.gz");
 
 pub enum EngineMsg {
-    Start(String),
+    Start { lang: String, pack: Option<String> },
     Stop,
-    SetLang(String),
+    SetLang { lang: String, pack: Option<String> },
     Ping,
     Clear,
     Shutdown,
     Audio(Vec<f32>),
+}
+
+enum InnerExit {
+    Switch { pack: Option<String>, lang: String, resume: bool },
+    Shutdown,
 }
 
 struct TextBuilder {
@@ -37,13 +44,6 @@ struct TextBuilder {
 impl TextBuilder {
     fn new() -> Self {
         Self { text: String::new(), partial_range: 0..0, session_start: 0, dirty: false }
-    }
-
-    fn reset_for_session(&mut self) {
-        self.text.clear();
-        self.partial_range = 0..0;
-        self.session_start = 0;
-        self.dirty = true;
     }
 
     fn clear_all(&mut self) {
@@ -115,27 +115,28 @@ fn gunzip(bytes: &[u8]) -> Result<Vec<u8>, &'static str> {
     Ok(out)
 }
 
-fn load_models() -> Result<(Models, lid::Model, Vec<String>), String> {
-    let asr_bytes = gunzip(ASR_GZ).map_err(str::to_string)?;
-    let vad_bytes = gunzip(VAD_GZ).map_err(str::to_string)?;
-    let mut models = Models::load(Files { asr: &asr_bytes, vad: &vad_bytes }).map_err(str::to_string)?;
+fn load_pack_models(pack_path: &Option<String>, vad_bytes: &[u8], para_bytes: Option<&[u8]>, threads: usize) -> Result<(Models, Vec<String>), String> {
+    let asr_bytes = match pack_path {
+        None => gunzip(ASR_GZ).map_err(str::to_string)?,
+        Some(p) => {
+            let f = File::open(Path::new(p)).map_err(|e| format!("Не удалось открыть файл модели: {e}"))?;
+            let mut reader = GzDecoder::new(BufReader::new(f));
+            let mut out = Vec::new();
+            reader.read_to_end(&mut out).map_err(|e| format!("Повреждённый или не gzip файл модели: {e}"))?;
+            out
+        }
+    };
+
+    let mut models = Models::load(Files { asr: &asr_bytes, vad: vad_bytes }).map_err(str::to_string)?;
     drop(asr_bytes);
 
-    let threads = std::thread::available_parallelism().map(|n| n.get().min(4)).unwrap_or(2);
     models.set_threads(threads);
-    if let Ok(para) = gunzip(PARA_GZ) {
-        let _ = models.set_para(Some(&para));
+    if let Some(para) = para_bytes {
+        let _ = models.set_para(Some(para));
     }
 
-    let langs: Vec<String> = models.langs().into_iter().map(str::to_string).collect();
-
-    let lid_bytes = gunzip(LID_GZ).map_err(str::to_string)?;
-    let mut lid_model = lid::Model::from_bytes(&lid_bytes).map_err(str::to_string)?;
-    drop(lid_bytes);
-    let _ = lid_model.set_vad(&vad_bytes);
-    lid_model.set_threads(threads);
-
-    Ok((models, lid_model, langs))
+    let langs = models.langs().into_iter().map(str::to_string).collect();
+    Ok((models, langs))
 }
 
 fn words_to_text(words: &[Word]) -> String {
@@ -204,6 +205,234 @@ fn handle_events(evs: Vec<Event>, tb: &mut TextBuilder) {
     }
 }
 
+fn same_lang(a: &str, b: &str) -> bool {
+    a.len() == b.len()
+        && a.bytes().zip(b.bytes()).all(|(x, y)| x.eq_ignore_ascii_case(&y) || (matches!(x, b'-' | b'_') && matches!(y, b'-' | b'_')))
+}
+
+fn resolve_lang(mode: &str, langs: &[String]) -> Option<String> {
+    if langs.is_empty() {
+        return None;
+    }
+    if mode == "ru_en" {
+        return langs.iter().find(|l| l.as_str() == "ru").cloned().or_else(|| langs.first().cloned());
+    }
+    let m = mode.trim();
+    if let Some(c) = langs.iter().find(|c| same_lang(c, m)) {
+        return Some(c.clone());
+    }
+    if let Some(c) = langs.iter().find(|c| {
+        let base = c.split(['-', '_']).next().unwrap_or("");
+        same_lang(base, m)
+    }) {
+        return Some(c.clone());
+    }
+    None
+}
+
+fn start_session<'a>(
+    models: &'a Models,
+    langs: &[String],
+    mode: &str,
+    tb: &mut TextBuilder,
+    session: &mut Option<Session<'a>>,
+    mic: &mut Option<MicHandle>,
+    engine_tx: &Sender<EngineMsg>,
+    levels: &Arc<Mutex<Vec<f32>>>,
+    audio_buf: &mut Vec<f32>,
+    lid_step: &mut usize,
+    current_lang: &mut String,
+    out_tx: &Sender<String>,
+) -> bool {
+    let Some(code) = resolve_lang(mode, langs) else {
+        send_json(out_tx, json!({ "type": "error", "message": format!("Выбранная модель не содержит язык {mode}") }));
+        return false;
+    };
+    *current_lang = code.clone();
+    match Session::new(models, &code, Options { beam: 4, ..Options::default() }) {
+        Ok(s) => match start_mic(engine_tx.clone(), levels.clone()) {
+            Ok(h) => {
+                *session = Some(s);
+                *mic = Some(h);
+                audio_buf.clear();
+                *lid_step = 0;
+                tb.clear_all();
+                send_json(out_tx, json!({ "type": "recording", "active": true, "lang": mode }));
+                emit_text(out_tx, tb, true);
+                true
+            }
+            Err(e) => {
+                send_json(out_tx, json!({ "type": "error", "message": e }));
+                false
+            }
+        },
+        Err(e) => {
+            send_json(out_tx, json!({ "type": "error", "message": format!("Ошибка запуска распознавания: {e}") }));
+            false
+        }
+    }
+}
+
+fn stop_session<'a>(
+    models: &'a Models,
+    lid_model: &lid::Model,
+    langs: &[String],
+    engine_rx: &Receiver<EngineMsg>,
+    session: &mut Option<Session<'a>>,
+    mic: &mut Option<MicHandle>,
+    tb: &mut TextBuilder,
+    audio_buf: &mut Vec<f32>,
+    lang_mode: &str,
+    current_lang: &mut String,
+    lid_step: &mut usize,
+    out_tx: &Sender<String>,
+) {
+    if mic.is_some() || session.is_some() {
+        mic.take();
+        while let Ok(m) = engine_rx.try_recv() {
+            match m {
+                EngineMsg::Audio(chunk) => {
+                    if session.is_some() {
+                        process_audio(models, lid_model, langs, &chunk, session, tb, audio_buf, lang_mode, current_lang, lid_step);
+                    }
+                }
+                EngineMsg::Shutdown => std::process::exit(0),
+                _ => {}
+            }
+        }
+        if let Some(mut s) = session.take() {
+            handle_events(s.finish(), tb);
+        }
+        audio_buf.clear();
+        tb.collapse_partial();
+        emit_text(out_tx, tb, false);
+        send_json(out_tx, json!({ "type": "levels", "bars": vec![0.0f32; N_BARS] }));
+        send_json(out_tx, json!({ "type": "recording", "active": false, "lang": lang_mode }));
+    }
+}
+
+#[allow(clippy::too_many_arguments)]
+fn run_inner<'a>(
+    models: &'a Models,
+    lid_model: &lid::Model,
+    langs: &[String],
+    engine_tx: &Sender<EngineMsg>,
+    engine_rx: &Receiver<EngineMsg>,
+    out_tx: &Sender<String>,
+    levels: &Arc<Mutex<Vec<f32>>>,
+    cur_pack: Option<String>,
+    mut lang_mode: String,
+    auto_start: bool,
+) -> InnerExit {
+    let mut session: Option<Session<'a>> = None;
+    let mut mic: Option<MicHandle> = None;
+    let mut audio_buf: Vec<f32> = Vec::new();
+    let mut lid_step = 0usize;
+    let mut current_lang = resolve_lang(&lang_mode, langs).unwrap_or_else(|| langs[0].clone());
+    let mut tb = TextBuilder::new();
+    let mut last_eq = Instant::now();
+
+    if auto_start {
+        start_session(models, langs, &lang_mode, &mut tb, &mut session, &mut mic, engine_tx, levels, &mut audio_buf, &mut lid_step, &mut current_lang, out_tx);
+    }
+
+    loop {
+        match engine_rx.recv_timeout(Duration::from_millis(30)) {
+            Ok(first) => {
+                let mut batch = vec![first];
+                for _ in 0..300 {
+                    match engine_rx.try_recv() {
+                        Ok(m) => batch.push(m),
+                        Err(_) => break,
+                    }
+                }
+                for msg in batch {
+                    match msg {
+                        EngineMsg::SetLang { lang, pack } => {
+                            if lang.trim().is_empty() {
+                                continue;
+                            }
+                            if pack != cur_pack {
+                                send_json(out_tx, json!({ "type": "pack_loading", "pack": pack }));
+                                stop_session(models, lid_model, langs, engine_rx, &mut session, &mut mic, &mut tb, &mut audio_buf, &lang_mode, &mut current_lang, &mut lid_step, out_tx);
+                                tb.clear_all();
+                                return InnerExit::Switch { pack, lang, resume: false };
+                            }
+                            let changed = lang_mode != lang;
+                            lang_mode = lang;
+                            if changed {
+                                send_json(out_tx, json!({ "type": "lang", "lang": lang_mode }));
+                            }
+                            if session.is_some() {
+                                if let Some(code) = resolve_lang(&lang_mode, langs) {
+                                    if let Ok(new_s) = Session::new(models, &code, Options { beam: 4, ..Options::default() }) {
+                                        tb.collapse_partial();
+                                        session = Some(new_s);
+                                        current_lang = code;
+                                        audio_buf.clear();
+                                        lid_step = 0;
+                                    }
+                                }
+                            }
+                        }
+                        EngineMsg::Start { lang, pack } => {
+                            if pack != cur_pack {
+                                send_json(out_tx, json!({ "type": "pack_loading", "pack": pack }));
+                                stop_session(models, lid_model, langs, engine_rx, &mut session, &mut mic, &mut tb, &mut audio_buf, &lang_mode, &mut current_lang, &mut lid_step, out_tx);
+                                tb.clear_all();
+                                return InnerExit::Switch { pack, lang, resume: true };
+                            }
+                            if !lang.trim().is_empty() {
+                                lang_mode = lang;
+                            }
+                            if session.is_some() {
+                                send_json(out_tx, json!({ "type": "lang", "lang": lang_mode }));
+                                continue;
+                            }
+                            send_json(out_tx, json!({ "type": "lang", "lang": lang_mode }));
+                            start_session(models, langs, &lang_mode, &mut tb, &mut session, &mut mic, engine_tx, levels, &mut audio_buf, &mut lid_step, &mut current_lang, out_tx);
+                        }
+                        EngineMsg::Stop => {
+                            stop_session(models, lid_model, langs, engine_rx, &mut session, &mut mic, &mut tb, &mut audio_buf, &lang_mode, &mut current_lang, &mut lid_step, out_tx);
+                        }
+                        EngineMsg::Clear => {
+                            tb.clear_all();
+                        }
+                        EngineMsg::Ping => {
+                            send_json(out_tx, json!({ "type": "pong", "recording": session.is_some() }));
+                        }
+                        EngineMsg::Shutdown => {
+                            mic.take();
+                            session.take();
+                            return InnerExit::Shutdown;
+                        }
+                        EngineMsg::Audio(chunk) => {
+                            if session.is_some() {
+                                process_audio(models, lid_model, langs, &chunk, &mut session, &mut tb, &mut audio_buf, &lang_mode, &mut current_lang, &mut lid_step);
+                            }
+                        }
+                    }
+                }
+            }
+            Err(mpsc::RecvTimeoutError::Timeout) => {}
+            Err(mpsc::RecvTimeoutError::Disconnected) => {
+                mic.take();
+                return InnerExit::Shutdown;
+            }
+        }
+
+        if tb.dirty {
+            emit_text(out_tx, &mut tb, session.is_some());
+        }
+        if session.is_some() && last_eq.elapsed() >= Duration::from_millis(40) {
+            last_eq = Instant::now();
+            if let Ok(guard) = levels.lock() {
+                send_json(out_tx, json!({ "type": "levels", "bars": *guard }));
+            }
+        }
+    }
+}
+
 fn main() {
     run();
 }
@@ -237,16 +466,15 @@ fn run() {
                     }
                     let Ok(v) = serde_json::from_str::<Value>(trimmed) else { continue };
                     let cmd = v.get("cmd").and_then(Value::as_str).unwrap_or("");
+                    let lang = v.get("lang").and_then(Value::as_str)
+                        .or_else(|| v.get("mode").and_then(Value::as_str))
+                        .unwrap_or("ru_en")
+                        .to_string();
+                    let pack = v.get("packPath").and_then(Value::as_str).filter(|s| !s.is_empty() && *s != "embedded").map(str::to_string);
                     let msg = match cmd {
-                        "start" => {
-                            let lang = v.get("lang").and_then(Value::as_str).unwrap_or("ru_en").to_string();
-                            Some(EngineMsg::Start(lang))
-                        }
+                        "start" => Some(EngineMsg::Start { lang, pack }),
                         "stop" => Some(EngineMsg::Stop),
-                        "lang" => {
-                            let mode = v.get("mode").and_then(Value::as_str).unwrap_or("ru_en").to_string();
-                            Some(EngineMsg::SetLang(mode))
-                        }
+                        "lang" => Some(EngineMsg::SetLang { lang, pack }),
                         "ping" => Some(EngineMsg::Ping),
                         "clear" => Some(EngineMsg::Clear),
                         "quit" => Some(EngineMsg::Shutdown),
@@ -264,151 +492,68 @@ fn run() {
         let _ = stdin_tx.send(EngineMsg::Shutdown);
     }).expect("stdin reader thread");
 
-    let (models, lid_model, langs) = match load_models() {
-        Ok(v) => v,
+    let vad_bytes = match gunzip(VAD_GZ) {
+        Ok(b) => b,
         Err(e) => {
             send_json(&out_tx, json!({ "type": "error", "message": e }));
             return;
         }
     };
-    send_json(&out_tx, json!({ "type": "ready", "langs": langs }));
+    let para_bytes = gunzip(PARA_GZ).ok();
+    let threads = std::thread::available_parallelism().map(|n| n.get().min(4)).unwrap_or(2);
 
-    let opt = || Options { beam: 4, ..Options::default() };
-    let default_start_lang = if langs.iter().any(|l| l == "ru") { "ru".to_string() } else { langs[0].clone() };
-    let mut current_lang = default_start_lang.clone();
-    let mut lang_mode = "ru_en".to_string();
-    let mut session: Option<Session<'_>> = None;
-    let mut audio_buf: Vec<f32> = Vec::new();
-    let mut lid_step = 0usize;
-    let mut mic: Option<MicHandle> = None;
-    let levels: Arc<Mutex<Vec<f32>>> = Arc::new(Mutex::new(vec![0.0f32; N_BARS]));
-    let mut tb = TextBuilder::new();
-    let mut last_eq = Instant::now();
-
-    loop {
-        match engine_rx.recv_timeout(Duration::from_millis(30)) {
-            Ok(first) => {
-                let mut batch = vec![first];
-                for _ in 0..300 {
-                    match engine_rx.try_recv() {
-                        Ok(m) => batch.push(m),
-                        Err(_) => break,
-                    }
-                }
-                for msg in batch {
-                    match msg {
-                        EngineMsg::SetLang(m) => {
-                            if matches!(m.as_str(), "ru" | "en" | "ru_en") {
-                                lang_mode = m;
-                                send_json(&out_tx, json!({ "type": "lang", "lang": lang_mode }));
-                            }
-                        }
-                        EngineMsg::Ping => {
-                            send_json(&out_tx, json!({ "type": "pong", "recording": session.is_some() }));
-                        }
-                        EngineMsg::Clear => {
-                            tb.clear_all();
-                        }
-                        EngineMsg::Start(m) => {
-                            if matches!(m.as_str(), "ru" | "en" | "ru_en") {
-                                lang_mode = m;
-                            }
-                            if session.is_some() {
-                                continue;
-                            }
-                            let start_lang = match lang_mode.as_str() {
-                                "en" => if langs.iter().any(|l| l == "en") { "en".to_string() } else { default_start_lang.clone() },
-                                _ => default_start_lang.clone(),
-                            };
-                            current_lang = start_lang.clone();
-                            match Session::new(&models, &start_lang, opt()) {
-                                Ok(s) => {
-                                    match start_mic(engine_tx.clone(), levels.clone()) {
-                                        Ok(h) => {
-                                            session = Some(s);
-                                            mic = Some(h);
-                                            audio_buf.clear();
-                                            lid_step = 0;
-                                            tb.reset_for_session();
-                                            send_json(&out_tx, json!({ "type": "recording", "active": true, "lang": current_lang }));
-                                            emit_text(&out_tx, &mut tb, true);
-                                        }
-                                        Err(e) => {
-                                            send_json(&out_tx, json!({ "type": "error", "message": e }));
-                                        }
-                                    }
-                                }
-                                Err(e) => {
-                                    send_json(&out_tx, json!({ "type": "error", "message": format!("Ошибка запуска: {e}") }));
-                                }
-                            }
-                        }
-                        EngineMsg::Audio(chunk) => {
-                            if session.is_some() {
-                                process_audio(&models, &lid_model, &langs, &chunk, &mut session, &mut tb, &mut audio_buf, &lang_mode, &mut current_lang, &mut lid_step);
-                            }
-                        }
-                        EngineMsg::Stop => {
-                            if mic.is_some() || session.is_some() {
-                                mic.take();
-                                while let Ok(m) = engine_rx.try_recv() {
-                                    if let EngineMsg::Audio(chunk) = m {
-                                        if session.is_some() {
-                                            process_audio(&models, &lid_model, &langs, &chunk, &mut session, &mut tb, &mut audio_buf, &lang_mode, &mut current_lang, &mut lid_step);
-                                        }
-                                    } else {
-                                        // Preserve non-audio control messages by handling minimal ones or pushing back via helper queue
-                                        handle_non_audio_while_stopping(m, &mut lang_mode, &out_tx);
-                                    }
-                                }
-                                if let Some(mut s) = session.take() {
-                                    handle_events(s.finish(), &mut tb);
-                                }
-                                audio_buf.clear();
-                                tb.collapse_partial();
-                                emit_text(&out_tx, &mut tb, false);
-                                send_json(&out_tx, json!({ "type": "levels", "bars": vec![0.0f32; N_BARS] }));
-                                send_json(&out_tx, json!({ "type": "recording", "active": false }));
-                            }
-                        }
-                        EngineMsg::Shutdown => {
-                            mic.take();
-                            session.take();
-                            return;
-                        }
-                    }
-                }
-            }
-            Err(mpsc::RecvTimeoutError::Timeout) => {}
-            Err(mpsc::RecvTimeoutError::Disconnected) => {
-                mic.take();
+    let mut lid_model = match gunzip(LID_GZ) {
+        Ok(b) => match lid::Model::from_bytes(&b) {
+            Ok(m) => m,
+            Err(e) => {
+                send_json(&out_tx, json!({ "type": "error", "message": format!("LID: {e}") }));
                 return;
             }
+        },
+        Err(e) => {
+            send_json(&out_tx, json!({ "type": "error", "message": format!("LID: {e}") }));
+            return;
+        }
+    };
+    let _ = lid_model.set_vad(&vad_bytes);
+    lid_model.set_threads(threads);
+
+    let levels: Arc<Mutex<Vec<f32>>> = Arc::new(Mutex::new(vec![0.0f32; N_BARS]));
+    let mut cur_pack: Option<String> = None;
+    let mut lang_mode = "ru_en".to_string();
+    let mut resume = false;
+    let mut first = true;
+
+    loop {
+        let (models, langs) = match load_pack_models(&cur_pack, &vad_bytes, para_bytes.as_deref(), threads) {
+            Ok(v) => v,
+            Err(e) => {
+                send_json(&out_tx, json!({ "type": "error", "message": e }));
+                if cur_pack.is_some() {
+                    cur_pack = None;
+                    lang_mode = "ru_en".to_string();
+                    send_json(&out_tx, json!({ "type": "lang", "lang": lang_mode }));
+                    continue;
+                }
+                return;
+            }
+        };
+
+        if first {
+            send_json(&out_tx, json!({ "type": "ready", "langs": langs, "pack": "embedded" }));
+            first = false;
+        } else {
+            send_json(&out_tx, json!({ "type": "pack_ready", "pack": cur_pack, "langs": langs, "lang": lang_mode }));
         }
 
-        if tb.dirty {
-            emit_text(&out_tx, &mut tb, session.is_some());
-        }
-        if session.is_some() && last_eq.elapsed() >= Duration::from_millis(40) {
-            last_eq = Instant::now();
-            if let Ok(guard) = levels.lock() {
-                send_json(&out_tx, json!({ "type": "levels", "bars": *guard }));
+        match run_inner(&models, &lid_model, &langs, &engine_tx, &engine_rx, &out_tx, &levels, cur_pack.clone(), lang_mode.clone(), resume) {
+            InnerExit::Switch { pack, lang, resume: r } => {
+                cur_pack = pack;
+                lang_mode = lang;
+                resume = r;
             }
+            InnerExit::Shutdown => return,
         }
-    }
-}
-
-fn handle_non_audio_while_stopping(m: EngineMsg, lang_mode: &mut String, out_tx: &Sender<String>) {
-    match m {
-        EngineMsg::Clear => {}
-        EngineMsg::SetLang(mode) => {
-            if matches!(mode.as_str(), "ru" | "en" | "ru_en") {
-                *lang_mode = mode.clone();
-                send_json(out_tx, json!({ "type": "lang", "lang": mode }));
-            }
-        }
-        EngineMsg::Shutdown => std::process::exit(0),
-        _ => {}
     }
 }
 

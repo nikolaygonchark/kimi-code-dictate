@@ -1,0 +1,1292 @@
+{
+  "version": 1,
+  "source": "https://huggingface.co/TelegramMessenger/TinyASR/resolve/main/models/",
+  "defaultMode": "ru_en",
+  "packs": [
+    {
+      "id": "en-ru-uk",
+      "file": "en-ru-uk.tzf.gz",
+      "sizeMb": 33.4,
+      "builtin": true,
+      "sourceName": "English, Russian, Ukrainian",
+      "langs": [
+        "en",
+        "ru",
+        "uk"
+      ]
+    },
+    {
+      "id": "en-es-it-pt",
+      "file": "en-es-it-pt.tzf.gz",
+      "sizeMb": 32.2,
+      "builtin": false,
+      "sourceName": "Spanish, Italian, Portuguese",
+      "langs": [
+        "es",
+        "it",
+        "pt"
+      ]
+    },
+    {
+      "id": "uz",
+      "file": "uz.tzf.gz",
+      "sizeMb": 34.2,
+      "builtin": false,
+      "sourceName": "Uzbek",
+      "langs": [
+        "uz-Latn",
+        "uz-Latin-Russian",
+        "uz-Cyrl"
+      ]
+    },
+    {
+      "id": "fa",
+      "file": "fa.tzf.gz",
+      "sizeMb": 35.8,
+      "builtin": false,
+      "sourceName": "Persian",
+      "langs": [
+        "fa"
+      ]
+    },
+    {
+      "id": "en-km",
+      "file": "en-km.tzf.gz",
+      "sizeMb": 30.1,
+      "builtin": false,
+      "sourceName": "Khmer",
+      "langs": [
+        "km"
+      ]
+    },
+    {
+      "id": "ar",
+      "file": "ar.tzf.gz",
+      "sizeMb": 31.3,
+      "builtin": false,
+      "sourceName": "Arabic (standard + 11 dialects)",
+      "langs": [
+        "ar",
+        "ar-EG",
+        "ar-Levantine",
+        "ar-Gulf",
+        "ar-IQ",
+        "ar-MA",
+        "ar-DZ",
+        "ar-TN",
+        "ar-LY",
+        "ar-SD",
+        "ar-YE",
+        "ar-MR"
+      ]
+    },
+    {
+      "id": "id-ms",
+      "file": "id-ms.tzf.gz",
+      "sizeMb": 31.3,
+      "builtin": false,
+      "sourceName": "Indonesian, Malay",
+      "langs": [
+        "id",
+        "ms"
+      ]
+    },
+    {
+      "id": "fr-de",
+      "file": "fr-de.tzf.gz",
+      "sizeMb": 32.3,
+      "builtin": false,
+      "sourceName": "French, German",
+      "langs": [
+        "fr",
+        "de"
+      ]
+    },
+    {
+      "id": "zh",
+      "file": "zh.tzf.gz",
+      "sizeMb": 37.2,
+      "builtin": false,
+      "sourceName": "Chinese (Simplified, Traditional)",
+      "langs": [
+        "zh-Hans",
+        "zh-Hant"
+      ]
+    },
+    {
+      "id": "tr-az",
+      "file": "tr-az.tzf.gz",
+      "sizeMb": 31.3,
+      "builtin": false,
+      "sourceName": "Turkish, Azerbaijani",
+      "langs": [
+        "tr",
+        "az"
+      ]
+    },
+    {
+      "id": "hi-mr-ur",
+      "file": "hi-mr-ur.tzf.gz",
+      "sizeMb": 31.8,
+      "builtin": false,
+      "sourceName": "Hindi, Marathi, Urdu",
+      "langs": [
+        "hi",
+        "hi-Deva",
+        "mr",
+        "mr-Deva",
+        "ur"
+      ]
+    },
+    {
+      "id": "pl-cs-sk",
+      "file": "pl-cs-sk.tzf.gz",
+      "sizeMb": 31.8,
+      "builtin": false,
+      "sourceName": "Polish, Czech, Slovak",
+      "langs": [
+        "pl",
+        "cs",
+        "sk"
+      ]
+    },
+    {
+      "id": "bg-sr-hr-bs-sl-mk",
+      "file": "bg-sr-hr-bs-sl-mk.tzf.gz",
+      "sizeMb": 35.8,
+      "builtin": false,
+      "sourceName": "Bulgarian, Serbian, Croatian, Bosnian, Slovenian, Macedonian",
+      "langs": [
+        "bg",
+        "sr",
+        "sr_latn",
+        "hr",
+        "bs",
+        "sl",
+        "mk"
+      ]
+    },
+    {
+      "id": "ko",
+      "file": "ko.tzf.gz",
+      "sizeMb": 36,
+      "builtin": false,
+      "sourceName": "Korean",
+      "langs": [
+        "ko"
+      ]
+    },
+    {
+      "id": "vi",
+      "file": "vi.tzf.gz",
+      "sizeMb": 35.1,
+      "builtin": false,
+      "sourceName": "Vietnamese",
+      "langs": [
+        "vi"
+      ]
+    },
+    {
+      "id": "nl-sv-no-da-is-af",
+      "file": "nl-sv-no-da-is-af.tzf.gz",
+      "sizeMb": 36.5,
+      "builtin": false,
+      "sourceName": "Dutch, Swedish, Norwegian, Danish, Icelandic, Afrikaans",
+      "langs": [
+        "nl",
+        "sv",
+        "no-Bokmål",
+        "no-Nynorsk",
+        "da",
+        "is",
+        "af"
+      ]
+    },
+    {
+      "id": "ja",
+      "file": "ja.tzf.gz",
+      "sizeMb": 37,
+      "builtin": false,
+      "sourceName": "Japanese (Standard, Hiragana, Katakana)",
+      "langs": [
+        "ja",
+        "ja-Hira",
+        "ja-Kana"
+      ]
+    },
+    {
+      "id": "he",
+      "file": "he.tzf.gz",
+      "sizeMb": 36.1,
+      "builtin": false,
+      "sourceName": "Hebrew",
+      "langs": [
+        "he"
+      ]
+    },
+    {
+      "id": "kk-ky",
+      "file": "kk-ky.tzf.gz",
+      "sizeMb": 36,
+      "builtin": false,
+      "sourceName": "Kazakh, Kyrgyz",
+      "langs": [
+        "kk",
+        "ky"
+      ]
+    },
+    {
+      "id": "th-lo",
+      "file": "th-lo.tzf.gz",
+      "sizeMb": 35.1,
+      "builtin": false,
+      "sourceName": "Thai, Lao",
+      "langs": [
+        "th",
+        "lo"
+      ]
+    },
+    {
+      "id": "my",
+      "file": "my.tzf.gz",
+      "sizeMb": 34.2,
+      "builtin": false,
+      "sourceName": "Burmese",
+      "langs": [
+        "my"
+      ]
+    },
+    {
+      "id": "gu-bn-pa-si-or-as",
+      "file": "gu-bn-pa-si-or-as.tzf.gz",
+      "sizeMb": 36.5,
+      "builtin": false,
+      "sourceName": "Gujarati, Bengali, Punjabi, Sinhala, Odia, Assamese",
+      "langs": [
+        "gu",
+        "bn",
+        "pa",
+        "si",
+        "or",
+        "as"
+      ]
+    },
+    {
+      "id": "ta-te-kn-ml",
+      "file": "ta-te-kn-ml.tzf.gz",
+      "sizeMb": 37,
+      "builtin": false,
+      "sourceName": "Tamil, Telugu, Kannada, Malayalam",
+      "langs": [
+        "ta",
+        "te",
+        "kn",
+        "ml"
+      ]
+    },
+    {
+      "id": "hu-fi-et",
+      "file": "hu-fi-et.tzf.gz",
+      "sizeMb": 36.2,
+      "builtin": false,
+      "sourceName": "Hungarian, Finnish, Estonian",
+      "langs": [
+        "hu",
+        "fi",
+        "et"
+      ]
+    },
+    {
+      "id": "ro-sq",
+      "file": "ro-sq.tzf.gz",
+      "sizeMb": 35.1,
+      "builtin": false,
+      "sourceName": "Romanian, Albanian",
+      "langs": [
+        "ro",
+        "sq"
+      ]
+    },
+    {
+      "id": "el",
+      "file": "el.tzf.gz",
+      "sizeMb": 34.2,
+      "builtin": false,
+      "sourceName": "Greek",
+      "langs": [
+        "el"
+      ]
+    },
+    {
+      "id": "ka-hy",
+      "file": "ka-hy.tzf.gz",
+      "sizeMb": 35.1,
+      "builtin": false,
+      "sourceName": "Georgian, Armenian",
+      "langs": [
+        "ka",
+        "hy"
+      ]
+    },
+    {
+      "id": "yue",
+      "file": "yue.tzf.gz",
+      "sizeMb": 37.9,
+      "builtin": false,
+      "sourceName": "Cantonese",
+      "langs": [
+        "yue"
+      ]
+    },
+    {
+      "id": "lt-lv",
+      "file": "lt-lv.tzf.gz",
+      "sizeMb": 35.1,
+      "builtin": false,
+      "sourceName": "Lithuanian, Latvian",
+      "langs": [
+        "lt",
+        "lv"
+      ]
+    },
+    {
+      "id": "ku",
+      "file": "ku.tzf.gz",
+      "sizeMb": 35.1,
+      "builtin": false,
+      "sourceName": "Kurdish (Kurmanji, Sorani)",
+      "langs": [
+        "ku-Kurmanji",
+        "ku-Sorani"
+      ]
+    },
+    {
+      "id": "tt-ba",
+      "file": "tt-ba.tzf.gz",
+      "sizeMb": 36,
+      "builtin": false,
+      "sourceName": "Tatar, Bashkir",
+      "langs": [
+        "tt",
+        "ba"
+      ]
+    },
+    {
+      "id": "mn",
+      "file": "mn.tzf.gz",
+      "sizeMb": 35,
+      "builtin": false,
+      "sourceName": "Mongolian",
+      "langs": [
+        "mn"
+      ]
+    },
+    {
+      "id": "tg",
+      "file": "tg.tzf.gz",
+      "sizeMb": 35,
+      "builtin": false,
+      "sourceName": "Tajik",
+      "langs": [
+        "tg"
+      ]
+    },
+    {
+      "id": "tk",
+      "file": "tk.tzf.gz",
+      "sizeMb": 35,
+      "builtin": false,
+      "sourceName": "Turkmen",
+      "langs": [
+        "tk"
+      ]
+    },
+    {
+      "id": "am",
+      "file": "am.tzf.gz",
+      "sizeMb": 35,
+      "builtin": false,
+      "sourceName": "Amharic",
+      "langs": [
+        "am"
+      ]
+    },
+    {
+      "id": "be",
+      "file": "be.tzf.gz",
+      "sizeMb": 35.1,
+      "builtin": false,
+      "sourceName": "Belarusian",
+      "langs": [
+        "be"
+      ]
+    },
+    {
+      "id": "bn",
+      "file": "bn.tzf.gz",
+      "sizeMb": 34.2,
+      "builtin": false,
+      "sourceName": "Bengali",
+      "langs": [
+        "bn"
+      ]
+    }
+  ],
+  "items": [
+    {
+      "code": "ru_en",
+      "pack": "en-ru-uk",
+      "builtin": true,
+      "short": "RU+EN",
+      "nameRu": "Авто: русский + английский",
+      "nameEn": "Auto: Russian + English",
+      "packSizeMb": 0
+    },
+    {
+      "code": "ru",
+      "pack": "en-ru-uk",
+      "builtin": true,
+      "short": "RU",
+      "nameRu": "Русский",
+      "nameEn": "Russian",
+      "packSizeMb": 0
+    },
+    {
+      "code": "en",
+      "pack": "en-ru-uk",
+      "builtin": true,
+      "short": "EN",
+      "nameRu": "Английский",
+      "nameEn": "English",
+      "packSizeMb": 0
+    },
+    {
+      "code": "uk",
+      "pack": "en-ru-uk",
+      "builtin": true,
+      "short": "UK",
+      "nameRu": "Украинский",
+      "nameEn": "Ukrainian",
+      "packSizeMb": 33.4
+    },
+    {
+      "code": "es",
+      "pack": "en-es-it-pt",
+      "builtin": false,
+      "short": "ES",
+      "nameRu": "Испанский",
+      "nameEn": "Spanish",
+      "packSizeMb": 32.2
+    },
+    {
+      "code": "it",
+      "pack": "en-es-it-pt",
+      "builtin": false,
+      "short": "IT",
+      "nameRu": "Итальянский",
+      "nameEn": "Italian",
+      "packSizeMb": 32.2
+    },
+    {
+      "code": "pt",
+      "pack": "en-es-it-pt",
+      "builtin": false,
+      "short": "PT",
+      "nameRu": "Португальский",
+      "nameEn": "Portuguese",
+      "packSizeMb": 32.2
+    },
+    {
+      "code": "uz-Latn",
+      "pack": "uz",
+      "builtin": false,
+      "short": "UZ",
+      "nameRu": "Узбекский (латиница)",
+      "nameEn": "Uzbek",
+      "packSizeMb": 34.2
+    },
+    {
+      "code": "uz-Latin-Russian",
+      "pack": "uz",
+      "builtin": false,
+      "short": "UZ",
+      "nameRu": "Узбекский (лат. + рус.)",
+      "nameEn": "Uzbek",
+      "packSizeMb": 34.2
+    },
+    {
+      "code": "uz-Cyrl",
+      "pack": "uz",
+      "builtin": false,
+      "short": "UZ",
+      "nameRu": "Узбекский (кириллица)",
+      "nameEn": "Uzbek",
+      "packSizeMb": 34.2
+    },
+    {
+      "code": "fa",
+      "pack": "fa",
+      "builtin": false,
+      "short": "FA",
+      "nameRu": "Персидский",
+      "nameEn": "Persian",
+      "packSizeMb": 35.8
+    },
+    {
+      "code": "km",
+      "pack": "en-km",
+      "builtin": false,
+      "short": "KM",
+      "nameRu": "Кхмерский",
+      "nameEn": "Khmer",
+      "packSizeMb": 30.1
+    },
+    {
+      "code": "ar",
+      "pack": "ar",
+      "builtin": false,
+      "short": "AR",
+      "nameRu": "Арабский",
+      "nameEn": "Arabic",
+      "packSizeMb": 31.3
+    },
+    {
+      "code": "ar-EG",
+      "pack": "ar",
+      "builtin": false,
+      "short": "AR",
+      "nameRu": "Арабский (Египет)",
+      "nameEn": "Arabic",
+      "packSizeMb": 31.3
+    },
+    {
+      "code": "ar-Levantine",
+      "pack": "ar",
+      "builtin": false,
+      "short": "AR",
+      "nameRu": "Арабский (Левант)",
+      "nameEn": "Arabic",
+      "packSizeMb": 31.3
+    },
+    {
+      "code": "ar-Gulf",
+      "pack": "ar",
+      "builtin": false,
+      "short": "AR",
+      "nameRu": "Арабский (Персидский залив)",
+      "nameEn": "Arabic",
+      "packSizeMb": 31.3
+    },
+    {
+      "code": "ar-IQ",
+      "pack": "ar",
+      "builtin": false,
+      "short": "AR",
+      "nameRu": "Арабский (Ирак)",
+      "nameEn": "Arabic",
+      "packSizeMb": 31.3
+    },
+    {
+      "code": "ar-MA",
+      "pack": "ar",
+      "builtin": false,
+      "short": "AR",
+      "nameRu": "Арабский (Марокко)",
+      "nameEn": "Arabic",
+      "packSizeMb": 31.3
+    },
+    {
+      "code": "ar-DZ",
+      "pack": "ar",
+      "builtin": false,
+      "short": "AR",
+      "nameRu": "Арабский (Алжир)",
+      "nameEn": "Arabic",
+      "packSizeMb": 31.3
+    },
+    {
+      "code": "ar-TN",
+      "pack": "ar",
+      "builtin": false,
+      "short": "AR",
+      "nameRu": "Арабский (Тунис)",
+      "nameEn": "Arabic",
+      "packSizeMb": 31.3
+    },
+    {
+      "code": "ar-LY",
+      "pack": "ar",
+      "builtin": false,
+      "short": "AR",
+      "nameRu": "Арабский (Ливия)",
+      "nameEn": "Arabic",
+      "packSizeMb": 31.3
+    },
+    {
+      "code": "ar-SD",
+      "pack": "ar",
+      "builtin": false,
+      "short": "AR",
+      "nameRu": "Арабский (Судан)",
+      "nameEn": "Arabic",
+      "packSizeMb": 31.3
+    },
+    {
+      "code": "ar-YE",
+      "pack": "ar",
+      "builtin": false,
+      "short": "AR",
+      "nameRu": "Арабский (Йемен)",
+      "nameEn": "Arabic",
+      "packSizeMb": 31.3
+    },
+    {
+      "code": "ar-MR",
+      "pack": "ar",
+      "builtin": false,
+      "short": "AR",
+      "nameRu": "Арабский (Мавритания)",
+      "nameEn": "Arabic",
+      "packSizeMb": 31.3
+    },
+    {
+      "code": "id",
+      "pack": "id-ms",
+      "builtin": false,
+      "short": "ID",
+      "nameRu": "Индонезийский",
+      "nameEn": "Indonesian",
+      "packSizeMb": 31.3
+    },
+    {
+      "code": "ms",
+      "pack": "id-ms",
+      "builtin": false,
+      "short": "MS",
+      "nameRu": "Малайский",
+      "nameEn": "Malay",
+      "packSizeMb": 31.3
+    },
+    {
+      "code": "fr",
+      "pack": "fr-de",
+      "builtin": false,
+      "short": "FR",
+      "nameRu": "Французский",
+      "nameEn": "French",
+      "packSizeMb": 32.3
+    },
+    {
+      "code": "de",
+      "pack": "fr-de",
+      "builtin": false,
+      "short": "DE",
+      "nameRu": "Немецкий",
+      "nameEn": "German",
+      "packSizeMb": 32.3
+    },
+    {
+      "code": "zh-Hans",
+      "pack": "zh",
+      "builtin": false,
+      "short": "中文",
+      "nameRu": "Китайский (упрощённый)",
+      "nameEn": "Chinese",
+      "packSizeMb": 37.2
+    },
+    {
+      "code": "zh-Hant",
+      "pack": "zh",
+      "builtin": false,
+      "short": "繁體",
+      "nameRu": "Китайский (традиционный)",
+      "nameEn": "Chinese",
+      "packSizeMb": 37.2
+    },
+    {
+      "code": "tr",
+      "pack": "tr-az",
+      "builtin": false,
+      "short": "TR",
+      "nameRu": "Турецкий",
+      "nameEn": "Turkish",
+      "packSizeMb": 31.3
+    },
+    {
+      "code": "az",
+      "pack": "tr-az",
+      "builtin": false,
+      "short": "AZ",
+      "nameRu": "Азербайджанский",
+      "nameEn": "Azerbaijani",
+      "packSizeMb": 31.3
+    },
+    {
+      "code": "hi",
+      "pack": "hi-mr-ur",
+      "builtin": false,
+      "short": "HI",
+      "nameRu": "Хинди",
+      "nameEn": "Hindi",
+      "packSizeMb": 31.8
+    },
+    {
+      "code": "hi-Deva",
+      "pack": "hi-mr-ur",
+      "builtin": false,
+      "short": "HI",
+      "nameRu": "Хинди (деванагари)",
+      "nameEn": "Hindi",
+      "packSizeMb": 31.8
+    },
+    {
+      "code": "mr",
+      "pack": "hi-mr-ur",
+      "builtin": false,
+      "short": "MR",
+      "nameRu": "Маратхи",
+      "nameEn": "Marathi",
+      "packSizeMb": 31.8
+    },
+    {
+      "code": "mr-Deva",
+      "pack": "hi-mr-ur",
+      "builtin": false,
+      "short": "MR",
+      "nameRu": "Маратхи (деванагари)",
+      "nameEn": "Marathi",
+      "packSizeMb": 31.8
+    },
+    {
+      "code": "ur",
+      "pack": "hi-mr-ur",
+      "builtin": false,
+      "short": "UR",
+      "nameRu": "Урду",
+      "nameEn": "Urdu",
+      "packSizeMb": 31.8
+    },
+    {
+      "code": "pl",
+      "pack": "pl-cs-sk",
+      "builtin": false,
+      "short": "PL",
+      "nameRu": "Польский",
+      "nameEn": "Polish",
+      "packSizeMb": 31.8
+    },
+    {
+      "code": "cs",
+      "pack": "pl-cs-sk",
+      "builtin": false,
+      "short": "CS",
+      "nameRu": "Чешский",
+      "nameEn": "Czech",
+      "packSizeMb": 31.8
+    },
+    {
+      "code": "sk",
+      "pack": "pl-cs-sk",
+      "builtin": false,
+      "short": "SK",
+      "nameRu": "Словацкий",
+      "nameEn": "Slovak",
+      "packSizeMb": 31.8
+    },
+    {
+      "code": "bg",
+      "pack": "bg-sr-hr-bs-sl-mk",
+      "builtin": false,
+      "short": "BG",
+      "nameRu": "Болгарский",
+      "nameEn": "Bulgarian",
+      "packSizeMb": 35.8
+    },
+    {
+      "code": "sr",
+      "pack": "bg-sr-hr-bs-sl-mk",
+      "builtin": false,
+      "short": "SR",
+      "nameRu": "Сербский",
+      "nameEn": "Serbian",
+      "packSizeMb": 35.8
+    },
+    {
+      "code": "sr_latn",
+      "pack": "bg-sr-hr-bs-sl-mk",
+      "builtin": false,
+      "short": "SR",
+      "nameRu": "Сербский (латиница)",
+      "nameEn": "Serbian",
+      "packSizeMb": 35.8
+    },
+    {
+      "code": "hr",
+      "pack": "bg-sr-hr-bs-sl-mk",
+      "builtin": false,
+      "short": "HR",
+      "nameRu": "Хорватский",
+      "nameEn": "Croatian",
+      "packSizeMb": 35.8
+    },
+    {
+      "code": "bs",
+      "pack": "bg-sr-hr-bs-sl-mk",
+      "builtin": false,
+      "short": "BS",
+      "nameRu": "Боснийский",
+      "nameEn": "Bosnian",
+      "packSizeMb": 35.8
+    },
+    {
+      "code": "sl",
+      "pack": "bg-sr-hr-bs-sl-mk",
+      "builtin": false,
+      "short": "SL",
+      "nameRu": "Словенский",
+      "nameEn": "Slovenian",
+      "packSizeMb": 35.8
+    },
+    {
+      "code": "mk",
+      "pack": "bg-sr-hr-bs-sl-mk",
+      "builtin": false,
+      "short": "MK",
+      "nameRu": "Македонский",
+      "nameEn": "Macedonian",
+      "packSizeMb": 35.8
+    },
+    {
+      "code": "ko",
+      "pack": "ko",
+      "builtin": false,
+      "short": "KO",
+      "nameRu": "Корейский",
+      "nameEn": "Korean",
+      "packSizeMb": 36
+    },
+    {
+      "code": "vi",
+      "pack": "vi",
+      "builtin": false,
+      "short": "VI",
+      "nameRu": "Вьетнамский",
+      "nameEn": "Vietnamese",
+      "packSizeMb": 35.1
+    },
+    {
+      "code": "nl",
+      "pack": "nl-sv-no-da-is-af",
+      "builtin": false,
+      "short": "NL",
+      "nameRu": "Нидерландский",
+      "nameEn": "Dutch",
+      "packSizeMb": 36.5
+    },
+    {
+      "code": "sv",
+      "pack": "nl-sv-no-da-is-af",
+      "builtin": false,
+      "short": "SV",
+      "nameRu": "Шведский",
+      "nameEn": "Swedish",
+      "packSizeMb": 36.5
+    },
+    {
+      "code": "no-Bokmål",
+      "pack": "nl-sv-no-da-is-af",
+      "builtin": false,
+      "short": "NO",
+      "nameRu": "Норвежский (букмол)",
+      "nameEn": "Norwegian",
+      "packSizeMb": 36.5
+    },
+    {
+      "code": "no-Nynorsk",
+      "pack": "nl-sv-no-da-is-af",
+      "builtin": false,
+      "short": "NO",
+      "nameRu": "Норвежский (нюнорск)",
+      "nameEn": "Norwegian",
+      "packSizeMb": 36.5
+    },
+    {
+      "code": "da",
+      "pack": "nl-sv-no-da-is-af",
+      "builtin": false,
+      "short": "DA",
+      "nameRu": "Датский",
+      "nameEn": "Danish",
+      "packSizeMb": 36.5
+    },
+    {
+      "code": "is",
+      "pack": "nl-sv-no-da-is-af",
+      "builtin": false,
+      "short": "IS",
+      "nameRu": "Исландский",
+      "nameEn": "Icelandic",
+      "packSizeMb": 36.5
+    },
+    {
+      "code": "af",
+      "pack": "nl-sv-no-da-is-af",
+      "builtin": false,
+      "short": "AF",
+      "nameRu": "Африкаанс",
+      "nameEn": "Afrikaans",
+      "packSizeMb": 36.5
+    },
+    {
+      "code": "ja",
+      "pack": "ja",
+      "builtin": false,
+      "short": "JA",
+      "nameRu": "Японский",
+      "nameEn": "Japanese",
+      "packSizeMb": 37
+    },
+    {
+      "code": "ja-Hira",
+      "pack": "ja",
+      "builtin": false,
+      "short": "JA",
+      "nameRu": "Японский (хирагана)",
+      "nameEn": "Japanese",
+      "packSizeMb": 37
+    },
+    {
+      "code": "ja-Kana",
+      "pack": "ja",
+      "builtin": false,
+      "short": "JA",
+      "nameRu": "Японский (катакана)",
+      "nameEn": "Japanese",
+      "packSizeMb": 37
+    },
+    {
+      "code": "he",
+      "pack": "he",
+      "builtin": false,
+      "short": "HE",
+      "nameRu": "Иврит",
+      "nameEn": "Hebrew",
+      "packSizeMb": 36.1
+    },
+    {
+      "code": "kk",
+      "pack": "kk-ky",
+      "builtin": false,
+      "short": "KK",
+      "nameRu": "Казахский",
+      "nameEn": "Kazakh",
+      "packSizeMb": 36
+    },
+    {
+      "code": "ky",
+      "pack": "kk-ky",
+      "builtin": false,
+      "short": "KY",
+      "nameRu": "Киргизский",
+      "nameEn": "Kyrgyz",
+      "packSizeMb": 36
+    },
+    {
+      "code": "th",
+      "pack": "th-lo",
+      "builtin": false,
+      "short": "TH",
+      "nameRu": "Тайский",
+      "nameEn": "Thai",
+      "packSizeMb": 35.1
+    },
+    {
+      "code": "lo",
+      "pack": "th-lo",
+      "builtin": false,
+      "short": "LO",
+      "nameRu": "Лаосский",
+      "nameEn": "Lao",
+      "packSizeMb": 35.1
+    },
+    {
+      "code": "my",
+      "pack": "my",
+      "builtin": false,
+      "short": "MY",
+      "nameRu": "Бирманский",
+      "nameEn": "Burmese",
+      "packSizeMb": 34.2
+    },
+    {
+      "code": "gu",
+      "pack": "gu-bn-pa-si-or-as",
+      "builtin": false,
+      "short": "GU",
+      "nameRu": "Гуджарати",
+      "nameEn": "Gujarati",
+      "packSizeMb": 36.5
+    },
+    {
+      "code": "bn",
+      "pack": "gu-bn-pa-si-or-as",
+      "builtin": false,
+      "short": "BN",
+      "nameRu": "Бенгальский",
+      "nameEn": "Bengali",
+      "packSizeMb": 36.5
+    },
+    {
+      "code": "pa",
+      "pack": "gu-bn-pa-si-or-as",
+      "builtin": false,
+      "short": "PA",
+      "nameRu": "Панджаби",
+      "nameEn": "Punjabi",
+      "packSizeMb": 36.5
+    },
+    {
+      "code": "si",
+      "pack": "gu-bn-pa-si-or-as",
+      "builtin": false,
+      "short": "SI",
+      "nameRu": "Сингальский",
+      "nameEn": "Sinhala",
+      "packSizeMb": 36.5
+    },
+    {
+      "code": "or",
+      "pack": "gu-bn-pa-si-or-as",
+      "builtin": false,
+      "short": "OR",
+      "nameRu": "Одиа",
+      "nameEn": "Odia",
+      "packSizeMb": 36.5
+    },
+    {
+      "code": "as",
+      "pack": "gu-bn-pa-si-or-as",
+      "builtin": false,
+      "short": "AS",
+      "nameRu": "Ассамский",
+      "nameEn": "Assamese",
+      "packSizeMb": 36.5
+    },
+    {
+      "code": "ta",
+      "pack": "ta-te-kn-ml",
+      "builtin": false,
+      "short": "TA",
+      "nameRu": "Тамильский",
+      "nameEn": "Tamil",
+      "packSizeMb": 37
+    },
+    {
+      "code": "te",
+      "pack": "ta-te-kn-ml",
+      "builtin": false,
+      "short": "TE",
+      "nameRu": "Телугу",
+      "nameEn": "Telugu",
+      "packSizeMb": 37
+    },
+    {
+      "code": "kn",
+      "pack": "ta-te-kn-ml",
+      "builtin": false,
+      "short": "KN",
+      "nameRu": "Каннада",
+      "nameEn": "Kannada",
+      "packSizeMb": 37
+    },
+    {
+      "code": "ml",
+      "pack": "ta-te-kn-ml",
+      "builtin": false,
+      "short": "ML",
+      "nameRu": "Малаялам",
+      "nameEn": "Malayalam",
+      "packSizeMb": 37
+    },
+    {
+      "code": "hu",
+      "pack": "hu-fi-et",
+      "builtin": false,
+      "short": "HU",
+      "nameRu": "Венгерский",
+      "nameEn": "Hungarian",
+      "packSizeMb": 36.2
+    },
+    {
+      "code": "fi",
+      "pack": "hu-fi-et",
+      "builtin": false,
+      "short": "FI",
+      "nameRu": "Финский",
+      "nameEn": "Finnish",
+      "packSizeMb": 36.2
+    },
+    {
+      "code": "et",
+      "pack": "hu-fi-et",
+      "builtin": false,
+      "short": "ET",
+      "nameRu": "Эстонский",
+      "nameEn": "Estonian",
+      "packSizeMb": 36.2
+    },
+    {
+      "code": "ro",
+      "pack": "ro-sq",
+      "builtin": false,
+      "short": "RO",
+      "nameRu": "Румынский",
+      "nameEn": "Romanian",
+      "packSizeMb": 35.1
+    },
+    {
+      "code": "sq",
+      "pack": "ro-sq",
+      "builtin": false,
+      "short": "SQ",
+      "nameRu": "Албанский",
+      "nameEn": "Albanian",
+      "packSizeMb": 35.1
+    },
+    {
+      "code": "el",
+      "pack": "el",
+      "builtin": false,
+      "short": "EL",
+      "nameRu": "Греческий",
+      "nameEn": "Greek",
+      "packSizeMb": 34.2
+    },
+    {
+      "code": "ka",
+      "pack": "ka-hy",
+      "builtin": false,
+      "short": "KA",
+      "nameRu": "Грузинский",
+      "nameEn": "Georgian",
+      "packSizeMb": 35.1
+    },
+    {
+      "code": "hy",
+      "pack": "ka-hy",
+      "builtin": false,
+      "short": "HY",
+      "nameRu": "Армянский",
+      "nameEn": "Armenian",
+      "packSizeMb": 35.1
+    },
+    {
+      "code": "yue",
+      "pack": "yue",
+      "builtin": false,
+      "short": "YUE",
+      "nameRu": "Кантонский",
+      "nameEn": "Cantonese",
+      "packSizeMb": 37.9
+    },
+    {
+      "code": "lt",
+      "pack": "lt-lv",
+      "builtin": false,
+      "short": "LT",
+      "nameRu": "Литовский",
+      "nameEn": "Lithuanian",
+      "packSizeMb": 35.1
+    },
+    {
+      "code": "lv",
+      "pack": "lt-lv",
+      "builtin": false,
+      "short": "LV",
+      "nameRu": "Латышский",
+      "nameEn": "Latvian",
+      "packSizeMb": 35.1
+    },
+    {
+      "code": "ku-Kurmanji",
+      "pack": "ku",
+      "builtin": false,
+      "short": "KU",
+      "nameRu": "Курдский (курманджи)",
+      "nameEn": "Kurdish",
+      "packSizeMb": 35.1
+    },
+    {
+      "code": "ku-Sorani",
+      "pack": "ku",
+      "builtin": false,
+      "short": "KU",
+      "nameRu": "Курдский (сорани)",
+      "nameEn": "Kurdish",
+      "packSizeMb": 35.1
+    },
+    {
+      "code": "tt",
+      "pack": "tt-ba",
+      "builtin": false,
+      "short": "TT",
+      "nameRu": "Татарский",
+      "nameEn": "Tatar",
+      "packSizeMb": 36
+    },
+    {
+      "code": "ba",
+      "pack": "tt-ba",
+      "builtin": false,
+      "short": "BA",
+      "nameRu": "Башкирский",
+      "nameEn": "Bashkir",
+      "packSizeMb": 36
+    },
+    {
+      "code": "mn",
+      "pack": "mn",
+      "builtin": false,
+      "short": "MN",
+      "nameRu": "Монгольский",
+      "nameEn": "Mongolian",
+      "packSizeMb": 35
+    },
+    {
+      "code": "tg",
+      "pack": "tg",
+      "builtin": false,
+      "short": "TG",
+      "nameRu": "Таджикский",
+      "nameEn": "Tajik",
+      "packSizeMb": 35
+    },
+    {
+      "code": "tk",
+      "pack": "tk",
+      "builtin": false,
+      "short": "TK",
+      "nameRu": "Туркменский",
+      "nameEn": "Turkmen",
+      "packSizeMb": 35
+    },
+    {
+      "code": "am",
+      "pack": "am",
+      "builtin": false,
+      "short": "AM",
+      "nameRu": "Амхарский",
+      "nameEn": "Amharic",
+      "packSizeMb": 35
+    },
+    {
+      "code": "be",
+      "pack": "be",
+      "builtin": false,
+      "short": "BE",
+      "nameRu": "Белорусский",
+      "nameEn": "Belarusian",
+      "packSizeMb": 35.1
+    }
+  ]
+}
